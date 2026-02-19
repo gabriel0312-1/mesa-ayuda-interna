@@ -1,0 +1,102 @@
+<div class="container mt-4">
+  <h3 class="mb-4">Mis Solicitudes</h3>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+
+        <div class="col-md-3">
+          <input class="form-control" placeholder="Título"
+                 [(ngModel)]="filtros.titulo">
+        </div>
+
+        <div class="col-md-2">
+          <select class="form-select" [(ngModel)]="filtros.estado">
+            <option value="">Estado</option>
+            <option *ngFor="let e of estados" [value]="e.nombre">
+              {{ e.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <select class="form-select" [(ngModel)]="filtros.prioridad">
+            <option value="">Prioridad</option>
+            <option *ngFor="let p of prioridades" [value]="p.nombre">
+              {{ p.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <input type="date" class="form-control"
+                 [(ngModel)]="filtros.fechaInicio"
+                 [max]="fechaMaxima">
+        </div>
+
+        <div class="col-md-1">
+          <button class="btn btn-primary w-100" (click)="aplicarFiltros()">
+            Filtrar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <table class="table table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Título</th>
+        <th>Prioridad</th>
+        <th>Estado</th>
+        <th>Fecha</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngIf="solicitudesFiltradas.length === 0">
+        <td colspan="6" class="text-center text-muted">
+          No hay datos para mostrar
+        </td>
+      </tr>
+      <tr *ngFor="let solicitud of solicitudesFiltradas">
+        <td><strong>#{{ solicitud.id }}</strong></td>
+        <td>{{ solicitud.titulo }}</td>
+        <td>
+          <span class="badge text-dark" [ngClass]="{'bg-danger': solicitud.prioridad.nombre === 'Alta', 'bg-warning': solicitud.prioridad.nombre === 'Media', 'bg-info': solicitud.prioridad.nombre === 'Baja'}">
+            {{ solicitud.prioridad.nombre }}
+          </span>
+        </td>
+        <td>
+          <span class="badge text-dark" [ngClass]="{'bg-secondary': solicitud.estado.nombre === 'Nuevo', 'bg-warning': solicitud.estado.nombre === 'En Proceso', 'bg-success': solicitud.estado.nombre === 'Resuelto', 'bg-dark': solicitud.estado.nombre === 'Cerrado'}">
+            {{ solicitud.estado.nombre }}
+          </span>
+        </td>
+        <td>{{ solicitud.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <button class="btn btn-sm btn-primary" [routerLink]="['/solicitante/detalle', solicitud.id]">Ver</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal" [class.show]="mostrarModalError" [style.display]="mostrarModalError ? 'block' : 'none'">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Error</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalError()"></button>
+      </div>
+      <div class="modal-body">
+        {{ mensajeError }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarModalError()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<nav class="sidebar bg-light p-3">
+  <div *ngIf="rol$ | async as rol">
+    <h5 class="mb-4">Menú</h5>
+
+    <div *ngIf="rol === 'SOLICITANTE'">
+      <ul class="list-group">
+        <li class="list-group-item">
+          <a routerLink="/solicitante/crear" class="text-decoration-none">📝 Crear solicitud</a>
+        </li>
+        <li class="list-group-item">
+          <a routerLink="/solicitante/mis-solicitudes" class="text-decoration-none">📋 Mis solicitudes</a>
+        </li>
+      </ul>
+    </div>
+
+    <div *ngIf="rol === 'OPERADOR'">
+      <ul class="list-group">
+        <li class="list-group-item">
+          <a routerLink="/operador/pendientes" class="text-decoration-none">⏳ Solicitudes pendientes</a>
+        </li>
+        <li class="list-group-item">
+          <a routerLink="/operador/mis-casos" class="text-decoration-none">📂 Mis casos</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

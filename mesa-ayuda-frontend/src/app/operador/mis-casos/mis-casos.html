@@ -1,0 +1,124 @@
+<div class="container mt-4">
+  <h3>Mis Casos</h3>
+
+  <div *ngIf="cargando" class="text-center">
+    <p>Cargando solicitudes...</p>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <table class="table table-hover" *ngIf="!cargando && !error">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Título</th>
+        <th>Solicitante</th>
+        <th>Estado</th>
+        <th>Prioridad</th>
+        <th>Tiempo Restante</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="solicitudes.length === 0">
+        <td colspan="7" class="text-center text-muted">
+          No tienes casos asignados
+        </td>
+      </tr>
+      <tr *ngFor="let solicitud of solicitudes">
+        <td>{{ solicitud.id }}</td>
+        <td>{{ solicitud.titulo }}</td>
+        <td>{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidoPaterno }} {{ solicitud.solicitante.apellidoMaterno }}</td>
+        <td>
+          <span class="badge" [ngClass]="{
+            'bg-warning': solicitud.estado.nombre === 'EN PROCESO',
+            'bg-info': solicitud.estado.nombre === 'RESUELTO',
+            'bg-success': solicitud.estado.nombre === 'CERRADO',
+            'bg-secondary': solicitud.estado.nombre === 'NUEVO'
+          }">
+            {{ solicitud.estado.nombre }}
+          </span>
+        </td>
+        <td>{{ solicitud.prioridad.nombre }}</td>
+        <td>
+          <small [class]="esTiempoEnRojo(solicitud) ? 'text-danger fw-bold' : obtenerTiempoRestante(solicitud) === 'Disponible' ? 'text-success' : 'text-warning'">
+            {{ obtenerTiempoRestante(solicitud) }}
+          </small>
+        </td>
+        <td>
+          <button 
+            class="btn btn-sm btn-primary"
+            (click)="abrirModalCambioEstado(solicitud)"
+            [disabled]="!puedeChangiarEstado(solicitud.estado.nombre)">
+            Gestionar
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal" [class.show]="mostrarModalCambioEstado" [style.display]="mostrarModalCambioEstado ? 'block' : 'none'">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Cambiar Estado de Solicitud</h5>
+        <button type="button" class="btn-close" (click)="cerrarModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="solicitudSeleccionada">
+          <div class="mb-3">
+            <label class="form-label">Solicitud</label>
+            <input type="text" class="form-control" [value]="solicitudSeleccionada.titulo" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Estado Actual</label>
+            <input type="text" class="form-control" [value]="solicitudSeleccionada.estado.nombre" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tiempo Restante para Próximo Cambio</label>
+            <div class="alert" [class.alert-info]="!solicitudSeleccionada.tiempoEnRojo" [class.alert-danger]="solicitudSeleccionada.tiempoEnRojo">
+              <h5 class="time-header" [style.color]="solicitudSeleccionada.tiempoEnRojo ? '#ff0000' : '#000'">
+                {{ solicitudSeleccionada.tiempoFormato || '0:00:00' }}
+              </h5>
+              <small class="time-warning" [style.color]="solicitudSeleccionada.tiempoEnRojo ? '#ff0000' : '#666'">
+                {{ solicitudSeleccionada.tiempoEnRojo ? '⚠️ ¡QUEDAN 10 MINUTOS!' : 'Cuenta regresiva hasta poder cambiar de estado' }}
+              </small>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nuevo Estado</label>
+            <select class="form-select" [(ngModel)]="nuevoEstado" [disabled]="!puedeChangiarEstado(solicitudSeleccionada.estado.nombre)">
+              <option *ngFor="let estado of obtenerEstadosSiguientes(solicitudSeleccionada.estado.nombre)" 
+                [value]="estado">
+                {{ estado }}
+              </option>
+            </select>
+          </div>
+
+          <div *ngIf="mensaje" [class]="'alert alert-' + (tipoMensaje === 'success' ? 'success' : 'danger')">
+            {{ mensaje }}
+          </div>
+
+          <div *ngIf="solicitudSeleccionada.estado.nombre === 'CERRADO'" class="alert alert-warning">
+            Esta solicitud está en estado CERRADO y no puede ser modificada.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="cambiarEstado()"
+          [disabled]="solicitudSeleccionada?.estado.nombre === 'CERRADO' || !puedeChangiarEstado(solicitudSeleccionada?.estado.nombre)">
+          Actualizar Estado
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade" [class.show]="mostrarModalCambioEstado" [style.display]="mostrarModalCambioEstado ? 'block' : 'none'" *ngIf="mostrarModalCambioEstado"></div>

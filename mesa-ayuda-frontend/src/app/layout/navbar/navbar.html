@@ -1,0 +1,15 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark" *ngIf="estaAutenticado$ | async">
+  <div class="container-fluid">
+    <span class="navbar-brand">
+      👋 Bienvenido {{ obtenerNombreCompleto(usuario$ | async) }}
+    </span>
+
+    <div class="ms-auto">
+      <button 
+        class="btn btn-danger" 
+        (click)="cerrarSesion()">
+        🚪 Cerrar Sesión
+      </button>
+    </div>
+  </div>
+</nav>

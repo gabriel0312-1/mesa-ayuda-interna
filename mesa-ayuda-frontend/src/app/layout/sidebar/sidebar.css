@@ -1,0 +1,53 @@
+.sidebar {
+  min-height: 100vh;
+  border-right: 1px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+}
+
+.sidebar h5 {
+  font-weight: 700;
+  color: #212529;
+  border-bottom: 2px solid #0d6efd;
+  padding-bottom: 0.5rem;
+}
+
+.list-group {
+  border: none;
+}
+
+.list-group-item {
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+  border-left-color: #0d6efd;
+  transform: translateX(4px);
+}
+
+.list-group-item a {
+  color: #495057;
+  text-decoration: none;
+  font-weight: 500;
+  display: block;
+}
+
+.list-group-item a:hover {
+  color: #0d6efd;
+}
+
+.list-group-item.active {
+  background-color: #e7f1ff;
+  border-left-color: #0d6efd;
+}
+
+.list-group-item.active a {
+  color: #0d6efd;
+}

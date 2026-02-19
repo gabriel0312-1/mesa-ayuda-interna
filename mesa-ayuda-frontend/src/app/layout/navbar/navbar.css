@@ -1,0 +1,29 @@
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: white !important;
+  margin-left: 1rem;
+}
+
+.btn-danger {
+  margin-right: 1rem;
+  font-weight: 500;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.ms-auto {
+  display: flex;
+  align-items: center;
+}

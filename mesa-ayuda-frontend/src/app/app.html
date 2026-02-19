@@ -1,0 +1,13 @@
+<app-navbar></app-navbar>
+
+<div class="container-fluid" [class]="(estaAutenticado$ | async) ? 'con-sidebar' : 'sin-sidebar'">
+  <div class="row">
+    <div *ngIf="estaAutenticado$ | async" class="col-2">
+      <app-sidebar></app-sidebar>
+    </div>
+
+    <div [class]="(estaAutenticado$ | async) ? 'col-10' : 'col-12'">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

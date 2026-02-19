@@ -1,0 +1,10 @@
+.time-header {
+  text-align: center;
+  font-weight: bold;
+  margin: 0;
+}
+
+.time-warning {
+  text-align: center;
+  display: block;
+}

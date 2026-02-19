@@ -1,0 +1,60 @@
+.container-fluid {
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+
+.container-fluid.sin-sidebar {
+  justify-content: center;
+  align-items: center;
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  gap: 0;
+}
+
+.col-2 {
+  width: 20%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+}
+
+.col-10 {
+  width: 80%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-grow: 1;
+}
+
+.col-12 {
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-grow: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .col-2 {
+    width: 25%;
+  }
+  
+  .col-10 {
+    width: 75%;
+  }
+}
+
+@media (max-width: 576px) {
+  .col-2 {
+    width: 30%;
+  }
+  
+  .col-10 {
+    width: 70%;
+  }
+}

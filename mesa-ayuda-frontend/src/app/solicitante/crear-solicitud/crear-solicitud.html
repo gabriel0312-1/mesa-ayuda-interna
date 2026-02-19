@@ -1,0 +1,96 @@
+<div class="d-flex justify-content-center align-items-center form-container">
+  <div class="card shadow form-card">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Crear Nueva Solicitud</h4>
+    </div>
+    <div class="card-body p-4">
+      <form [formGroup]="form">
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Título *</label>
+          <input 
+            type="text"
+            class="form-control" 
+            formControlName="titulo"
+            placeholder="Escribe un título de al menos 5 caracteres"
+            pattern=".{5,}"
+            [class.is-invalid]="form.get('titulo')?.invalid && form.get('titulo')?.touched">
+          <small class="form-text text-muted">Mínimo 5 caracteres</small>
+          <div class="invalid-feedback d-block" *ngIf="form.get('titulo')?.invalid && form.get('titulo')?.touched">
+            <span *ngIf="form.get('titulo')?.errors?.['required']">El título es obligatorio</span>
+            <span *ngIf="form.get('titulo')?.errors?.['pattern']">El título debe tener al menos 5 caracteres ({{ form.get('titulo')?.value?.length || 0 }}/5)</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Descripción *</label>
+          <textarea 
+            class="form-control" 
+            rows="5" 
+            formControlName="descripcion"
+            placeholder="Describe tu solicitud con detalle (mínimo 10 caracteres)"
+            pattern=".{10,}"
+            [class.is-invalid]="form.get('descripcion')?.invalid && form.get('descripcion')?.touched"></textarea>
+          <small class="form-text text-muted">Mínimo 10 caracteres</small>
+          <div class="invalid-feedback d-block" *ngIf="form.get('descripcion')?.invalid && form.get('descripcion')?.touched">
+            <span *ngIf="form.get('descripcion')?.errors?.['required']">La descripción es obligatoria</span>
+            <span *ngIf="form.get('descripcion')?.errors?.['pattern']">La descripción debe tener al menos 10 caracteres ({{ form.get('descripcion')?.value?.length || 0 }}/10)</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-bold">Nivel de Importancia *</label>
+          <select 
+            class="form-select" 
+            formControlName="prioridad"
+            [class.is-invalid]="form.get('prioridad')?.invalid && form.get('prioridad')?.touched">
+            <option value="">-- Selecciona un nivel --</option>
+            <option *ngFor="let p of (prioridades$ | async)" [value]="p.nombre">{{ p.nombre }}</option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="form.get('prioridad')?.invalid && form.get('prioridad')?.touched">
+            Debes seleccionar un nivel de importancia
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button 
+            class="btn btn-primary flex-grow-1" 
+            type="button"
+            (click)="guardar()">
+            Guardar Solicitud
+          </button>
+          <button 
+            class="btn btn-secondary" 
+            type="button"
+            (click)="form.reset()">
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div 
+  #validacionModal
+  class="modal fade" 
+  tabindex="-1" 
+  aria-labelledby="validacionTitle" 
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white border-0">
+        <h5 class="modal-title" id="validacionTitle">{{ getModalTitle() }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="fs-5">{{ mensajeModal }}</p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-primary" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

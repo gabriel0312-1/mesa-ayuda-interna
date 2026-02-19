@@ -1,0 +1,189 @@
+<div class="container mt-4 mb-4">
+  <h3 class="mb-4">Solicitudes Pendientes</h3>
+
+  <div *ngIf="loading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2">Cargando solicitudes pendientes...</p>
+  </div>
+
+  <div *ngIf="error && !loading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>{{ error }}</strong>
+    <p *ngIf="detalleError" class="mt-2 mb-0">{{ detalleError }}</p>
+    <button type="button" class="btn-close" (click)="cargarSolicitudesPendientes()"></button>
+  </div>
+
+  <div *ngIf="!loading && !error">
+    <div *ngIf="solicitudes.length === 0" class="alert alert-info">
+      No hay solicitudes pendientes en este momento.
+    </div>
+
+    <table *ngIf="solicitudes.length > 0" class="table table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Título</th>
+          <th>Prioridad</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let solicitud of solicitudes" class="align-middle">
+          <td>{{ solicitud.id }}</td>
+          <td>{{ solicitud.titulo }}</td>
+          <td>
+            <span 
+              class="badge badge-text" 
+              [ngClass]="{
+                'bg-danger': solicitud.prioridad?.nombre === 'Alta',
+                'bg-warning': solicitud.prioridad?.nombre === 'Media',
+                'bg-info': solicitud.prioridad?.nombre === 'Baja'
+              }">
+              {{ solicitud.prioridad?.nombre || 'N/A' }}
+            </span>
+          </td>
+          <td>
+            <span 
+              class="badge badge-text" 
+              [ngClass]="{
+                'bg-secondary': solicitud.estado?.nombre === 'Nuevo',
+                'bg-warning': solicitud.estado?.nombre === 'En Proceso',
+                'bg-success': solicitud.estado?.nombre === 'Resuelto',
+                'bg-dark': solicitud.estado?.nombre === 'Cerrado'
+              }">
+              {{ solicitud.estado?.nombre || 'N/A' }}
+            </span>
+          </td>
+          <td>
+            <button 
+              class="btn btn-sm btn-primary"
+              (click)="verDetalle(solicitud)"
+              [disabled]="cargandoDetalle">
+              <span *ngIf="!cargandoDetalle">Ver Detalle</span>
+              <span *ngIf="cargandoDetalle">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Cargando...
+              </span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" #modalDetalleSolicitud tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" *ngIf="solicitudSeleccionada">
+          {{ solicitudSeleccionada.titulo }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+      </div>
+
+      <div class="modal-body" *ngIf="solicitudSeleccionada">
+        <div *ngIf="mensajeExito" class="alert alert-success alert-dismissible fade show" role="alert">
+          {{ mensajeExito }}
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>ID Solicitud:</strong>
+            <p>{{ solicitudSeleccionada.id }}</p>
+          </div>
+          <div class="col-md-6">
+            <strong>Prioridad:</strong>
+            <p>
+              <span 
+                class="badge badge-text" 
+                [ngClass]="{
+                  'bg-danger': solicitudSeleccionada.prioridad?.nombre === 'Alta',
+                  'bg-warning': solicitudSeleccionada.prioridad?.nombre === 'Media',
+                  'bg-info': solicitudSeleccionada.prioridad?.nombre === 'Baja'
+                }">
+                {{ solicitudSeleccionada.prioridad?.nombre || 'N/A' }}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Estado:</strong>
+            <p>
+              <span 
+                class="badge badge-text" 
+                [ngClass]="{
+                  'bg-secondary': solicitudSeleccionada.estado?.nombre === 'Nuevo',
+                  'bg-warning': solicitudSeleccionada.estado?.nombre === 'En Proceso',
+                  'bg-success': solicitudSeleccionada.estado?.nombre === 'Resuelto',
+                  'bg-dark': solicitudSeleccionada.estado?.nombre === 'Cerrado'
+                }">
+                {{ solicitudSeleccionada.estado?.nombre || 'N/A' }}
+              </span>
+            </p>
+          </div>
+          <div class="col-md-6">
+            <strong>Operador Asignado:</strong>
+            <p>
+              <span 
+                class="badge badge-text" 
+                [ngClass]="{ 'bg-secondary': !solicitudSeleccionada.operador, 'bg-info': solicitudSeleccionada.operador }">
+                {{ solicitudSeleccionada.operador ? (solicitudSeleccionada.operador.nombres + ' ' + solicitudSeleccionada.operador.apellidoPaterno + ' ' + solicitudSeleccionada.operador.apellidoMaterno) : 'NO ASIGNADO' }}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-12">
+            <strong>Descripción:</strong>
+            <div class="p-3 bg-light rounded border">
+              {{ solicitudSeleccionada.descripcion || 'Sin descripción' }}
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Fecha de Creación:</strong>
+            <p>{{ formatearFecha(solicitudSeleccionada.fechaCreacion) }}</p>
+          </div>
+          <div class="col-md-6">
+            <strong>Última Actualización:</strong>
+            <p>{{ formatearFecha(solicitudSeleccionada.fechaActualizacion) }}</p>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-12">
+            <strong>Solicitante:</strong>
+            <p *ngIf="solicitudSeleccionada.solicitante">
+              {{ solicitudSeleccionada.solicitante.nombre }} {{ solicitudSeleccionada.solicitante.apellidoPaterno }} {{ solicitudSeleccionada.solicitante.apellidoMaterno }}
+              <br>
+              <small class="text-muted">{{ solicitudSeleccionada.solicitante.correoElectronico }}</small>
+            </p>
+            <p *ngIf="!solicitudSeleccionada.solicitante">Información no disponible</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button 
+          type="button" 
+          class="btn btn-success" 
+          (click)="aceptarSolicitud()"
+          [disabled]="aceptandoSolicitud || solicitudSeleccionada?.operador">
+          <span *ngIf="!aceptandoSolicitud">Aceptar Solicitud</span>
+          <span *ngIf="aceptandoSolicitud">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Procesando...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<div class="container mt-4 mb-4">
+  <!-- Estado de carga -->
+  <div *ngIf="loading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2">Cargando solicitud...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error && !loading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" routerLink="/solicitante/mis-solicitudes"></button>
+  </div>
+
+  <div *ngIf="solicitud && !loading" class="card shadow">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">{{ solicitud.titulo }}</h4>
+    </div>
+
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>ID Solicitud:</strong>
+          <p>{{ solicitud.id }}</p>
+        </div>
+        <div class="col-md-6">
+          <strong>Prioridad:</strong>
+          <p>
+            <span 
+              class="badge text-dark" 
+              [ngClass]="{
+                'bg-danger': solicitud.prioridad?.nombre === 'Alta',
+                'bg-warning': solicitud.prioridad?.nombre === 'Media',
+                'bg-info': solicitud.prioridad?.nombre === 'Baja'
+              }">
+              {{ solicitud.prioridad?.nombre || 'N/A' }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>Estado:</strong>
+          <p>
+            <span 
+              class="badge badge-text" 
+              [ngClass]="{
+                'bg-secondary': solicitud.estado?.nombre === 'Nuevo',
+                'bg-warning': solicitud.estado?.nombre === 'En Proceso',
+                'bg-success': solicitud.estado?.nombre === 'Resuelto',
+                'bg-dark': solicitud.estado?.nombre === 'Cerrado'
+              }">
+              {{ solicitud.estado?.nombre || 'N/A' }}
+            </span>
+          </p>
+        </div>
+        <div class="col-md-6">
+          <strong>Operador Asignado:</strong>
+          <p>
+            <span 
+              class="badge badge-text" 
+              [ngClass]="{ 'bg-secondary': !solicitud.operador, 'bg-info': solicitud.operador }">
+              {{ obtenerOperador() }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-12">
+          <strong>Descripción:</strong>
+          <div class="p-3 bg-light rounded border">
+            {{ solicitud.descripcion || 'Sin descripción' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>Fecha de Creación:</strong>
+          <p>{{ formatearFecha(solicitud.fechaCreacion) }}</p>
+        </div>
+        <div class="col-md-6">
+          <strong>Última Actualización:</strong>
+          <p>{{ formatearFecha(solicitud.fechaActualizacion) }}</p>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-12">
+          <strong>Solicitante:</strong>
+          <p *ngIf="solicitud.solicitante">
+            {{ solicitud.solicitante.nombre }} {{ solicitud.solicitante.apellidoPaterno }} {{ solicitud.solicitante.apellidoMaterno }}
+            <br>
+            <small class="text-muted">{{ solicitud.solicitante.correoElectronico }}</small>
+          </p>
+          <p *ngIf="!solicitud.solicitante">Información no disponible</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer text-end">
+      <a routerLink="/solicitante/mis-solicitudes" class="btn btn-secondary">
+        Volver
+      </a>
+    </div>
+  </div>
+</div>

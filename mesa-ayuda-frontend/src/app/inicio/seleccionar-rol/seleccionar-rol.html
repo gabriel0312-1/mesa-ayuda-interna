@@ -1,0 +1,47 @@
+<div class="d-flex justify-content-center align-items-center vh-100">
+  <div class="card shadow p-4 card-wrapper">
+    <h5 class="text-center mb-4">Indica tu rol</h5>
+
+    <label for="rol" class="mb-1">Selecciona tu rol</label>
+    <select id="rol" class="form-select mb-3" [(ngModel)]="rol" required>
+      <option value="">Seleccione rol</option>
+      <option *ngFor="let r of (roles$ | async)" [value]="r.nombre">
+        {{ r.nombre }}
+      </option>
+    </select>
+
+    <label for="correo" class="mb-1">Correo electrónico empresarial</label>
+    <input
+      id="correo"
+      type="email"
+      class="form-control mb-3"
+      placeholder="usuario@fabrica.com"
+      [(ngModel)]="correo"
+      pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+      (blur)="verificarCorreo()"
+      required>
+      
+    <button class="btn btn-primary w-100" (click)="continuar()">
+      Continuar
+    </button>
+  </div>
+</div>
+
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="errorModalLabel">Error de Validación</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+      </div>
+      <div class="modal-body">
+        {{ mensajeError || 'Por favor, completa todos los campos correctamente' }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarModal()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
