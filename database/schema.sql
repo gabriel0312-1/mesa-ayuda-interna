@@ -1,0 +1,50 @@
+CREATE TABLE Prioridad (
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	nombre VARCHAR(50) NOT NULL,
+	vigente BIT NOT NULL DEFAULT 1
+)
+GO
+
+CREATE TABLE Estado (
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	nombre VARCHAR(50) NOT NULL,
+	vigente BIT NOT NULL DEFAULT 1
+)
+GO
+
+CREATE TABLE Rol (
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	nombre VARCHAR(50) NOT NULL,
+	VIGENTE BIT NOT NULL DEFAULT 1
+)
+GO
+
+CREATE TABLE Usuarios (
+	id INT IDENTITY (1,1) PRIMARY KEY,
+	nombres VARCHAR(50) NOT NULL,
+	apellidoPaterno VARCHAR(50) NOT NULL,
+	apellidoMaterno VARCHAR(50) NOT NULL,
+	dni VARCHAR (8) NOT NULL,
+	correoElectronico VARCHAR (50) NOT NULL UNIQUE,
+	idRol INT NOT NULL,
+	vigente BIT NOT NULL DEFAULT 1,
+	FOREIGN KEY (idRol) REFERENCES Rol(id)
+)
+GO
+
+CREATE TABLE Solicitud (
+	id INT IDENTITY (1,1) PRIMARY KEY,
+	titulo VARCHAR(50) NOT NULL,
+	descripcion VARCHAR(500) NOT NULL,
+	fechaCreacion DATETIME2 NOT NULL DEFAULT GETDATE(),
+	fechaActualizacion DATETIME2 NULL DEFAULT GETDATE(),
+	idPrioridad INT NOT NULL,
+	idSolicitante INT NOT NULL,
+	idOperador INT NULL,
+	idEstado INT NOT NULL,
+	FOREIGN KEY (idPrioridad) REFERENCES Prioridad(id),
+	FOREIGN KEY (idEstado) REFERENCES Estado(id),
+	FOREIGN KEY (idSolicitante) REFERENCES Usuarios(id),
+	FOREIGN KEY (idOperador) REFERENCES Usuarios(id)
+)
+GO
